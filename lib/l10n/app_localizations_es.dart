@@ -3755,11 +3755,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get automation => 'Automation';
 
   @override
-  String get voice_recording_start => 'Record voice message';
+  String get voice_recording_start => 'Mensaje de voz';
 
   @override
   String get voice_recording_start_server =>
       'Dictar con Hermes (transcripción del servidor)';
+
+  @override
+  String get voice_recording_start_native =>
+      'Mensaje de voz (reconocedor de Android)';
 
   @override
   String get voice_recording_pause => 'Pause recording';

@@ -3735,6 +3735,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Dictate with Hermes (server transcription)';
 
   @override
+  String get voice_recording_start_native =>
+      'Record voice message (Android recognizer)';
+
+  @override
   String get voice_recording_pause => 'Pause recording';
 
   @override

@@ -811,9 +811,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// configured Hermes server's STT route instead of Android's recognizer.
   bool _serverDictation = true;
 
-  /// After a clip was recognized, its text goes into the composer instead of
-  /// being sent, so it can be reviewed and edited first.
-  bool _serverDictationHoldsComposer = false;
   late final LargePasteFormatter _largePasteFormatter;
   final Map<String, String> _pastedDraftTexts = {};
 
@@ -1549,9 +1546,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     _composerRevision += 1;
     _normalChat?.invalidateDraftRecovery();
-    if (_serverDictationHoldsComposer) {
-      setState(() => _serverDictationHoldsComposer = false);
-    }
     final text = _textController.text;
     if (!_restoringComposer && text != _lastComposerText) {
       _draftWriter.edit(_composerTextWithPastes(text));
@@ -4460,8 +4454,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (_sending ||
         _streaming ||
         _pendingReattachResync ||
-        _voiceComposer.listening ||
-        _serverDictationHoldsComposer) {
+        _voiceComposer.listening) {
       return;
     }
     final authority = _captureVoiceAuthority();
@@ -4483,7 +4476,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         final existing = _textController.text.trim();
         final joined = [if (existing.isNotEmpty) existing, transcript.trim()]
             .join(' ');
-        setState(() => _serverDictationHoldsComposer = true);
         _textController.value = TextEditingValue(
           text: joined,
           selection: TextSelection.collapsed(offset: joined.length),
@@ -7139,7 +7131,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               tooltip: context.l10n.chat_actions,
               onOpened: () => unawaited(_refreshArchiveState()),
               onSelected: (action) {
-                if (action == 'record-voice') unawaited(_startRecordedVoice());
+                if (action == 'record-voice') {
+                  setState(() => _serverDictation = true);
+                }
                 if (action == 'record-voice-native') {
                   setState(() => _serverDictation = false);
                 }
@@ -7184,7 +7178,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         !_pendingReattachResync,
                     child: ListTile(
                       leading: const Icon(Icons.mic_none),
-                      title: Text(context.l10n.voice_recording_start),
+                      title: Text(context.l10n.voice_recording_start_native),
                     ),
                   ),
                 PopupMenuItem(
@@ -7452,8 +7446,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             !_sending &&
                             !_streaming &&
                             !_pendingReattachResync &&
-                            !_voiceComposer.listening &&
-                            !_serverDictationHoldsComposer,
+                            !_voiceComposer.listening,
                         onSend: () => unawaited(
                           _serverDictation
                               ? _sendRecordedVoiceAsDictation()

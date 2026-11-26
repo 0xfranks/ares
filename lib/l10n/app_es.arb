@@ -1222,7 +1222,13 @@
   "ng_choose_project": "Elegir un proyecto",
   "ng_project_cwd_fallback": "La carpeta del proyecto no estaba disponible, así que este chat se ejecuta en {path}.",
   "ng_project_create_uncertain": "Es posible que la pasarela haya creado este chat, pero no lo confirmó. Revisa los chats antes de iniciar otro; esta solicitud no se reintentará automáticamente.",
-  "@ng_project_cwd_fallback": {"placeholders": {"path": {"type": "String"}}},
+  "@ng_project_cwd_fallback": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "ng_what_should_we_work_on": "¿En qué trabajamos?",
   "ng_ask_hermes_anything_it_can_run": "Pregúntale lo que quieras a Hermes. Puede usar herramientas, navegar y trabajar con tus archivos en el servidor.",
   "ng_working_2": "En curso · {frame}",
@@ -1674,5 +1680,7 @@
   "ng_slash_suggestions_empty": "No hay comandos que coincidan",
   "ng_slash_suggestions_loading": "Cargando comandos…",
   "ng_slash_suggestions_skill": "Habilidad",
-  "voice_recording_start_server": "Dictar con Hermes (transcripción del servidor)"
+  "voice_recording_start_server": "Dictar con Hermes (transcripción del servidor)",
+  "voice_recording_start": "Mensaje de voz",
+  "voice_recording_start_native": "Mensaje de voz (reconocedor de Android)"
 }

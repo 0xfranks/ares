@@ -6300,6 +6300,12 @@ abstract class AppLocalizations {
   /// **'Dictate with Hermes (server transcription)'**
   String get voice_recording_start_server;
 
+  /// No description provided for @voice_recording_start_native.
+  ///
+  /// In en, this message translates to:
+  /// **'Record voice message (Android recognizer)'**
+  String get voice_recording_start_native;
+
   /// No description provided for @voice_recording_pause.
   ///
   /// In en, this message translates to:

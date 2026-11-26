@@ -107,6 +107,14 @@ android {
            manifestPlaceholders["appLabel"] = if (parkedPreview) "Ares Parked" else "Ares Dev"
        }
        release {
+           // Fork: ship a signed release that installs ALONGSIDE the store/GitHub
+           // Ares (its own package + key), so the dictation build never
+           // replaces or invalidates the upstream app's data.
+           if (!parked) {
+               applicationIdSuffix = ".dev"
+               versionNameSuffix = "-dev"
+               manifestPlaceholders["appLabel"] = "Ares Dev"
+           }
            isMinifyEnabled = true
            isShrinkResources = true
            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "voice-proguard-rules.pro")
@@ -121,7 +129,11 @@ android {
    }
 
    packaging {
-      jniLibs.useLegacyPackaging = false
+      // Fork: compress the native libraries. Upstream stores them uncompressed
+      // for direct mmap; legacy packaging has Android extract them at install,
+      // which takes this sideload APK from ~69 MB to under 50 MB with no
+      // functional change. Only affects this fork's builds.
+      jniLibs.useLegacyPackaging = true
    }
 
    if (parked) {

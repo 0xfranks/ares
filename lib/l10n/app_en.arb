@@ -1204,6 +1204,7 @@
   "automation": "Automation",
   "voice_recording_start": "Record voice message",
   "voice_recording_start_server": "Dictate with Hermes (server transcription)",
+  "voice_recording_start_native": "Record voice message (Android recognizer)",
   "voice_recording_pause": "Pause recording",
   "voice_recording_preview": "Play recording",
   "voice_recording_resume": "Continue recording",
