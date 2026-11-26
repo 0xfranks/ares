@@ -1673,5 +1673,6 @@
   "ng_slash_suggestions_label": "Sugerencias de comandos",
   "ng_slash_suggestions_empty": "No hay comandos que coincidan",
   "ng_slash_suggestions_loading": "Cargando comandos…",
-  "ng_slash_suggestions_skill": "Habilidad"
+  "ng_slash_suggestions_skill": "Habilidad",
+  "voice_recording_start_server": "Dictar con Hermes (transcripción del servidor)"
 }

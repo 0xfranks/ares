@@ -806,6 +806,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   int _clearedComposerRevision = 0;
   bool _preparingPaste = false;
   bool _startingVoiceInput = false;
+
+  /// Fork: the composer microphone records and sends the clip to the
+  /// configured Hermes server's STT route instead of Android's recognizer.
+  bool _serverDictation = true;
+
+  /// After a clip was recognized, its text goes into the composer instead of
+  /// being sent, so it can be reviewed and edited first.
+  bool _serverDictationHoldsComposer = false;
   late final LargePasteFormatter _largePasteFormatter;
   final Map<String, String> _pastedDraftTexts = {};
 
@@ -1541,6 +1549,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
     _composerRevision += 1;
     _normalChat?.invalidateDraftRecovery();
+    if (_serverDictationHoldsComposer) {
+      setState(() => _serverDictationHoldsComposer = false);
+    }
     final text = _textController.text;
     if (!_restoringComposer && text != _lastComposerText) {
       _draftWriter.edit(_composerTextWithPastes(text));
@@ -2611,6 +2622,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   Future<void> _startVoiceInput() async {
     if (isParkedAutomotive) return;
+    if (_serverDictation) {
+      await _startRecordedVoice();
+      return;
+    }
     final intent = ++_manualAudioIntent;
     if (_streaming ||
         _sending ||
@@ -4436,6 +4451,47 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       return;
     }
     if (_isVoiceAuthorityCurrent(authority)) await _voiceRecording.start();
+  }
+
+  /// Fork: the composer microphone's path. Transcribes the recorded clip with
+  /// the Hermes server and drops the text into the composer for review, keeping
+  /// it one tap away from sending without losing the editable draft.
+  Future<void> _sendRecordedVoiceAsDictation() async {
+    if (_sending ||
+        _streaming ||
+        _pendingReattachResync ||
+        _voiceComposer.listening ||
+        _serverDictationHoldsComposer) {
+      return;
+    }
+    final authority = _captureVoiceAuthority();
+    if (!_isVoiceAuthorityCurrent(authority)) return;
+    await _voiceRecording.send(
+      submit: (path, accepted) async {
+        final transcribe = widget.testVoiceTranscription;
+        final transcript = transcribe != null
+            ? await transcribe(path)
+            : await transcribeVoiceRecording(
+                _voiceDashboard ??= DashboardClient.fromConnection(
+                  widget.connection,
+                ),
+                path,
+              );
+        if (!_isVoiceAuthorityCurrent(authority) || transcript.trim().isEmpty) {
+          return;
+        }
+        final existing = _textController.text.trim();
+        final joined = [if (existing.isNotEmpty) existing, transcript.trim()]
+            .join(' ');
+        setState(() => _serverDictationHoldsComposer = true);
+        _textController.value = TextEditingValue(
+          text: joined,
+          selection: TextSelection.collapsed(offset: joined.length),
+        );
+        _composerFocus.requestFocus();
+        accepted();
+      },
+    );
   }
 
   Future<void> _sendRecordedVoice() async {
@@ -7084,6 +7140,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               onOpened: () => unawaited(_refreshArchiveState()),
               onSelected: (action) {
                 if (action == 'record-voice') unawaited(_startRecordedVoice());
+                if (action == 'record-voice-native') {
+                  setState(() => _serverDictation = false);
+                }
                 if (action == 'refresh' && !_pendingReattachResync) {
                   _fetchMessages(focusSavedHistory: true);
                 }
@@ -7099,8 +7158,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               },
               itemBuilder: (_) => [
                 if (!isParkedAutomotive)
-                  PopupMenuItem(
+                  CheckedPopupMenuItem(
                     value: 'record-voice',
+                    checked: _serverDictation,
                     enabled:
                         !_voiceComposer.listening &&
                         !_voiceRecording.busy &&
@@ -7109,6 +7169,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         !_pendingReattachResync,
                     child: ListTile(
                       leading: const Icon(Icons.mic),
+                      title: Text(context.l10n.voice_recording_start_server),
+                    ),
+                  ),
+                if (!isParkedAutomotive)
+                  CheckedPopupMenuItem(
+                    value: 'record-voice-native',
+                    checked: !_serverDictation,
+                    enabled:
+                        !_voiceComposer.listening &&
+                        !_voiceRecording.busy &&
+                        !_voiceRecording.recording &&
+                        !_voiceRecording.hasDraft &&
+                        !_pendingReattachResync,
+                    child: ListTile(
+                      leading: const Icon(Icons.mic_none),
                       title: Text(context.l10n.voice_recording_start),
                     ),
                   ),
@@ -7377,8 +7452,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             !_sending &&
                             !_streaming &&
                             !_pendingReattachResync &&
-                            !_voiceComposer.listening,
-                        onSend: () => unawaited(_sendRecordedVoice()),
+                            !_voiceComposer.listening &&
+                            !_serverDictationHoldsComposer,
+                        onSend: () => unawaited(
+                          _serverDictation
+                              ? _sendRecordedVoiceAsDictation()
+                              : _sendRecordedVoice(),
+                        ),
                       ),
                     if (_currentActivityText case final activity?)
                       ChatActivityBar(text: activity)

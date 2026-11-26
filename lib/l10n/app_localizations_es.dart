@@ -3758,6 +3758,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get voice_recording_start => 'Record voice message';
 
   @override
+  String get voice_recording_start_server =>
+      'Dictar con Hermes (transcripción del servidor)';
+
+  @override
   String get voice_recording_pause => 'Pause recording';
 
   @override

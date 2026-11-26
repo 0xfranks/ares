@@ -1203,6 +1203,7 @@
   "auto_archives_after_72_hours": "Auto-archives after 72 hours",
   "automation": "Automation",
   "voice_recording_start": "Record voice message",
+  "voice_recording_start_server": "Dictate with Hermes (server transcription)",
   "voice_recording_pause": "Pause recording",
   "voice_recording_preview": "Play recording",
   "voice_recording_resume": "Continue recording",
