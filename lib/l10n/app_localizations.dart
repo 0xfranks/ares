@@ -10205,6 +10205,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skill'**
   String get ng_slash_suggestions_skill;
+
+  /// No description provided for @ng_recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording…'**
+  String get ng_recording;
+
+  /// No description provided for @ng_slide_up_to_lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide up to lock'**
+  String get ng_slide_up_to_lock;
+
+  /// No description provided for @ng_slide_left_to_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide left to cancel'**
+  String get ng_slide_left_to_cancel;
+
+  /// No description provided for @ng_voice_note_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send voice note'**
+  String get ng_voice_note_send;
+
+  /// No description provided for @ng_voice_note_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard voice note'**
+  String get ng_voice_note_cancel;
+
+  /// No description provided for @ng_voice_note_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t transcribe the voice note: {message}'**
+  String ng_voice_note_failed(String message);
+
+  /// No description provided for @ng_voice_note_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictate'**
+  String get ng_voice_note_hint;
+
+  /// No description provided for @ng_sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get ng_sending;
+
+  /// No description provided for @ng_transcribing.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing…'**
+  String get ng_transcribing;
 }
 
 class _AppLocalizationsDelegate

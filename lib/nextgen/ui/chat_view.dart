@@ -2,7 +2,6 @@
 // thinking and tool rows), status line, inline approval/question panel and the
 // pill composer (model chip, dictation, send/stop, steer or queue while busy).
 import 'dart:async';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
@@ -21,15 +20,14 @@ import '../../core/utils/media_tags.dart';
 import '../../core/widgets/markdown_code_block.dart';
 import '../../core/widgets/media_artifact_card.dart';
 import '../../core/widgets/slash_command_highlight.dart';
-import '../../core/services/android_voice_composer_adapter.dart';
 import '../../core/services/attachment_controller.dart' show attachmentMimeType;
 import '../../core/services/attachment_draft_service.dart';
-import '../../core/services/voice_composer_adapter.dart';
 import '../data/chat_controller.dart';
 import '../data/nextgen_gateway.dart';
 import '../data/read_aloud.dart';
 import '../data/slash_catalog.dart';
 import '../data/slash_exec.dart';
+import '../data/voice_note.dart';
 import '../theme/nextgen_theme.dart';
 import 'model_sheet.dart';
 import 'nextgen_scope.dart';
@@ -97,9 +95,9 @@ class _NgChatViewState extends State<NgChatView> {
   bool _preparing = false;
   final _imagePicker = ImagePicker();
 
-  VoiceComposerAdapter? _voice;
-  bool _listening = false;
-  String _beforeDictation = '';
+  /// NextGen's own voice note: the clip goes to the Hermes server's STT, not
+  /// to Android's recognizer.
+  NgVoiceNoteController? _voiceNote;
 
   /// One read-aloud engine for this transcript: the reading reply's action
   /// row shows Stop, and starting another reply stops the current one.
@@ -146,10 +144,9 @@ class _NgChatViewState extends State<NgChatView> {
     if (!mounted) return;
     // Classic settles dictation before reading a reply aloud; do not let
     // the mic keep listening to the engine's own playback.
-    if (_readAloud.readingKey != null && _listening) {
-      _listening = false;
-      final voice = _voice;
-      if (voice != null) unawaited(voice.stop());
+    if (_readAloud.readingKey != null && (_voiceNote?.recording ?? false)) {
+      // A note being recorded would pick the engine up: drop it.
+      unawaited(_voiceNote?.cancel());
     }
     setState(() {});
   }
@@ -192,7 +189,9 @@ class _NgChatViewState extends State<NgChatView> {
     _slashCatalog.dispose();
     _focus.dispose();
     _scroll.dispose();
-    _voice?.dispose();
+    _voiceNote
+      ?..removeListener(_onVoiceNote)
+      ..dispose();
     // Unsent picks only live in the app cache.
     if (_drafts.isNotEmpty) {
       unawaited(chat.attachmentService.removeAll(List.of(_drafts)));
@@ -477,45 +476,41 @@ class _NgChatViewState extends State<NgChatView> {
     );
   }
 
-  Future<void> _toggleDictation() async {
-    if (isParkedAutomotive) return;
-    if (_listening) {
-      await _voice?.stop();
-      setState(() => _listening = false);
-      return;
-    }
-    final voice = _voice ??= createVoiceComposerAdapter();
-    final ok = await voice.initialize(
-      onStatus: (status) {
-        if ((status == 'done' || status == 'notListening') && mounted) {
-          setState(() => _listening = false);
-        }
-      },
-      onError: (message) {
-        if (!mounted) return;
-        setState(() => _listening = false);
-        ngToast(context, ngL.ng_dictation_stopped(message));
-      },
+  NgVoiceNoteController _ensureVoiceNote() {
+    final existing = _voiceNote;
+    if (existing != null) return existing;
+    final scope = NgScope.of(context);
+    final controller = NgVoiceNoteController(
+      dashboard: DashboardClient.fromConnection(scope.connection),
+      identity: 'nextgen-${scope.gateway.profile ?? 'default'}-${chat.storedId ?? 'new'}',
     );
-    if (!ok) {
-      if (mounted) ngToast(context, ngL.ng_speech_recognition_isn_t_available);
-      return;
+    controller.addListener(_onVoiceNote);
+    _voiceNote = controller;
+    return controller;
+  }
+
+  void _onVoiceNote() {
+    if (!mounted) return;
+    final note = _voiceNote;
+    final error = note?.error;
+    if (error != null) {
+      note!.clearError();
+      ngToast(context, ngL.ng_voice_note_failed(error));
     }
-    _beforeDictation = _input.text.trim();
-    setState(() => _listening = true);
-    await voice.listen(
-      onResult: ({required transcript, required isFinal}) {
-        final joined = [
-          if (_beforeDictation.isNotEmpty) _beforeDictation,
-          transcript,
-        ].join(' ');
-        _input.value = TextEditingValue(
-          text: joined,
-          selection: TextSelection.collapsed(offset: joined.length),
-        );
-        if (isFinal && mounted) setState(() => _listening = false);
-      },
+    setState(() {});
+  }
+
+  /// The transcribed note lands in the composer, ready to review or edit,
+  /// exactly like dictation did — but from the server's STT.
+  void _insertTranscript(String text) {
+    final current = _input.text.trim();
+    final joined = current.isEmpty ? text : '$current $text';
+    _input.value = TextEditingValue(
+      text: joined,
+      selection: TextSelection.collapsed(offset: joined.length),
     );
+    _focus.requestFocus();
+    setState(() {});
   }
 
   String _subtitle(NgConnectionState state) {
@@ -1001,6 +996,12 @@ class _NgChatViewState extends State<NgChatView> {
                     ],
                   ),
                 ),
+              if (!hasText && (_voiceNote?.armed ?? false))
+                _NgVoiceNoteBar(
+                  note: _voiceNote!,
+                  onSend: () => _voiceNote?.send(onText: _insertTranscript),
+                  onCancel: () => _voiceNote?.cancel(),
+                ),
               TextField(
                 key: const ValueKey('ng-composer-field'),
                 controller: _input,
@@ -1020,9 +1021,7 @@ class _NgChatViewState extends State<NgChatView> {
                 textCapitalization: TextCapitalization.sentences,
                 style: NgType.body.copyWith(color: c.text),
                 decoration: InputDecoration(
-                  hintText: _listening
-                      ? ngL.ng_listening
-                      : chat.running
+                  hintText: chat.running
                       ? ngL.ng_steer_or_queue_a_message
                       : ngL.ng_message_hermes,
                   hintStyle: NgType.body.copyWith(color: c.textMuted),
@@ -1055,15 +1054,9 @@ class _NgChatViewState extends State<NgChatView> {
                   ),
                   const Spacer(),
                   if (!isParkedAutomotive)
-                    IconButton(
-                      tooltip: _listening
-                          ? ngL.ng_stop_dictation
-                          : ngL.ng_dictate,
-                      icon: Icon(
-                        _listening ? Icons.mic : Icons.mic_none,
-                        color: _listening ? c.accent : c.text2,
-                      ),
-                      onPressed: _toggleDictation,
+                    _NgVoiceNoteButton(
+                      note: _ensureVoiceNote(),
+                      onTranscript: _insertTranscript,
                     ),
                   if (chat.running && !hasText)
                     IconButton.filled(
@@ -1098,6 +1091,183 @@ class _NgChatViewState extends State<NgChatView> {
   static String _shortModel(String model) {
     final slash = model.lastIndexOf('/');
     return slash >= 0 ? model.substring(slash + 1) : model;
+  }
+}
+
+/// Press-and-hold mic, Telegram-style: hold and release sends, drag up locks
+/// the note so it keeps recording, drag left cancels. The clip is
+/// transcribed by the Hermes server, so nothing stops on a pause in speech.
+class _NgVoiceNoteButton extends StatefulWidget {
+  const _NgVoiceNoteButton({
+    required this.note,
+    required this.onTranscript,
+  });
+
+  final NgVoiceNoteController note;
+
+  final void Function(String text) onTranscript;
+
+  @override
+  State<_NgVoiceNoteButton> createState() => _NgVoiceNoteButtonState();
+}
+
+class _NgVoiceNoteButtonState extends State<_NgVoiceNoteButton> {
+  /// A press shorter than this is a tap, not a hold.
+  static const _tapSlop = Duration(milliseconds: 220);
+
+  DateTime? _pressedAt;
+  Offset _origin = Offset.zero;
+  bool _dragging = false;
+
+  /// A finger that never moves is a plain tap, which the button handles
+  /// with [GestureDetector.onTap]: drag recognizers only win once the finger
+  /// travels, so the hold path needs the raw pointer as well.
+  void _onDown(PointerDownEvent e) {
+    _pressedAt = DateTime.now();
+    _origin = e.position;
+    _dragging = false;
+    unawaited(note.begin());
+  }
+
+  void _onMove(PointerMoveEvent e) {
+    _dragging = true;
+    final delta = e.position - _origin;
+    note.drag(delta.dy, delta.dx);
+  }
+
+  Future<void> _onUp() async {
+    final held = DateTime.now().difference(_pressedAt ?? DateTime.now());
+    final tapped = !_dragging && held < _tapSlop;
+    await note.release(tapped: tapped, onText: widget.onTranscript);
+  }
+
+  NgVoiceNoteController get note => widget.note;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NgColors.of(context);
+    return ListenableBuilder(
+      listenable: note,
+      builder: (context, _) {
+        final recording = note.recording;
+        final busy = note.sending;
+        final tint = note.willCancel
+            ? c.danger
+            : recording
+            ? c.accent
+            : c.text2;
+        return Listener(
+          key: const ValueKey('ng-voice-note-button'),
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: recording || busy ? null : _onDown,
+          onPointerMove: recording ? _onMove : null,
+          onPointerUp: recording ? (_) => _onUp() : null,
+          onPointerCancel: recording ? (_) => _onUp() : null,
+          child: Tooltip(
+            message: recording ? ngL.ng_recording : ngL.ng_voice_note_hint,
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: busy
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: c.accent,
+                        ),
+                      )
+                    : Icon(
+                        recording
+                            ? Icons.mic
+                            : Icons.keyboard_voice_outlined,
+                        color: tint,
+                      ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The recording bar: clock, the hint for the next gesture, then Send and
+/// Discard. It replaces the typed-text row while a note is being made.
+class _NgVoiceNoteBar extends StatelessWidget {
+  const _NgVoiceNoteBar({
+    required this.note,
+    required this.onSend,
+    required this.onCancel,
+  });
+
+  final NgVoiceNoteController note;
+  final VoidCallback onSend;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NgColors.of(context);
+    return ListenableBuilder(
+      listenable: note,
+      builder: (context, _) {
+        final cancelling = note.willCancel;
+        return Padding(
+          key: const ValueKey('ng-voice-note-bar'),
+          padding: const EdgeInsets.fromLTRB(12, 8, 6, 4),
+          child: Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: cancelling ? c.danger : c.accent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                ngVoiceNoteClock(note.elapsed),
+                style: NgType.body.copyWith(
+                  color: c.text,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  note.sending
+                      ? ngL.ng_transcribing
+                      : note.locked
+                      ? ngL.ng_slide_left_to_cancel
+                      : ngL.ng_slide_up_to_lock,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: NgType.caption.copyWith(
+                    color: cancelling ? c.danger : c.textMuted,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: ngL.ng_voice_note_cancel,
+                icon: Icon(Icons.delete_outline, color: c.danger),
+                onPressed: note.sending ? null : onCancel,
+              ),
+              IconButton.filled(
+                tooltip: ngL.ng_voice_note_send,
+                style: IconButton.styleFrom(
+                  backgroundColor: c.accent,
+                  foregroundColor: c.onAccent,
+                ),
+                icon: const Icon(Icons.arrow_upward_rounded),
+                onPressed: note.sending || !note.locked ? null : onSend,
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 

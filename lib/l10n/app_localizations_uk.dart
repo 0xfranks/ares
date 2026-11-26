@@ -6109,4 +6109,33 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ng_slash_suggestions_skill => 'Навичка';
+
+  @override
+  String get ng_recording => 'Запис…';
+
+  @override
+  String get ng_slide_up_to_lock => 'Суньте вгору, щоб закріпити';
+
+  @override
+  String get ng_slide_left_to_cancel => 'Суньте вліво, щоб скасувати';
+
+  @override
+  String get ng_voice_note_send => 'Надіслати голосове повідомлення';
+
+  @override
+  String get ng_voice_note_cancel => 'Відхилити голосове повідомлення';
+
+  @override
+  String ng_voice_note_failed(String message) {
+    return 'Не вдалося розшифрувати голосове повідомлення: $message';
+  }
+
+  @override
+  String get ng_voice_note_hint => 'Диктування';
+
+  @override
+  String get ng_sending => 'Надсилання…';
+
+  @override
+  String get ng_transcribing => 'Розшифровка…';
 }

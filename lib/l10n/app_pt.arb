@@ -1222,7 +1222,13 @@
   "ng_choose_project": "Escolher um projeto",
   "ng_project_cwd_fallback": "A pasta do projeto não estava disponível, por isso esta conversa é executada em {path}.",
   "ng_project_create_uncertain": "O gateway pode ter criado esta conversa, mas não a confirmou. Verifique as conversas antes de iniciar outra; este pedido não será repetido automaticamente.",
-  "@ng_project_cwd_fallback": {"placeholders": {"path": {"type": "String"}}},
+  "@ng_project_cwd_fallback": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "ng_what_should_we_work_on": "Em que vamos trabalhar?",
   "ng_ask_hermes_anything_it_can_run": "Pergunte o que quiser ao Hermes. Pode usar ferramentas, navegar na Web e trabalhar nos seus ficheiros no servidor.",
   "ng_working_2": "A trabalhar · {frame}",
@@ -1673,5 +1679,14 @@
   "ng_slash_suggestions_label": "Sugestões de comandos",
   "ng_slash_suggestions_empty": "Nenhum comando correspondente",
   "ng_slash_suggestions_loading": "A carregar comandos…",
-  "ng_slash_suggestions_skill": "Competência"
+  "ng_slash_suggestions_skill": "Competência",
+  "ng_recording": "Gravando…",
+  "ng_transcribing": "Transcrevendo…",
+  "ng_sending": "Enviando…",
+  "ng_slide_up_to_lock": "Deslize para cima para fixar",
+  "ng_slide_left_to_cancel": "Deslize para a esquerda para cancelar",
+  "ng_voice_note_send": "Enviar mensagem de voz",
+  "ng_voice_note_cancel": "Descartar mensagem de voz",
+  "ng_voice_note_failed": "Não foi possível transcrever a mensagem de voz: {message}",
+  "ng_voice_note_hint": "Ditar"
 }

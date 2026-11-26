@@ -1222,7 +1222,13 @@
   "ng_choose_project": "プロジェクトを選択",
   "ng_project_cwd_fallback": "プロジェクトフォルダーを利用できなかったため、このチャットは {path} で実行されます。",
   "ng_project_create_uncertain": "ゲートウェイがチャットを作成した可能性がありますが、確認できませんでした。別のチャットを開始する前にチャット一覧を確認してください。このリクエストは自動的に再試行されません。",
-  "@ng_project_cwd_fallback": {"placeholders": {"path": {"type": "String"}}},
+  "@ng_project_cwd_fallback": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "ng_what_should_we_work_on": "何に取り組みますか？",
   "ng_ask_hermes_anything_it_can_run": "Hermesに何でも聞いてください。ツールの実行やウェブの閲覧、サーバー上のファイル操作ができます。",
   "ng_working_2": "作業中 · {frame}",
@@ -1673,5 +1679,14 @@
   "ng_slash_suggestions_label": "コマンドの候補",
   "ng_slash_suggestions_empty": "一致するコマンドはありません",
   "ng_slash_suggestions_loading": "コマンドを読み込み中…",
-  "ng_slash_suggestions_skill": "スキル"
+  "ng_slash_suggestions_skill": "スキル",
+  "ng_recording": "録音中…",
+  "ng_transcribing": "文字起こし中…",
+  "ng_sending": "送信中…",
+  "ng_slide_up_to_lock": "上にスライドして固定",
+  "ng_slide_left_to_cancel": "左にスライドしてキャンセル",
+  "ng_voice_note_send": "ボイスメモを送信",
+  "ng_voice_note_cancel": "ボイスメモを破棄",
+  "ng_voice_note_failed": "ボイスメモを文字起こしできませんでした: {message}",
+  "ng_voice_note_hint": "音声入力"
 }

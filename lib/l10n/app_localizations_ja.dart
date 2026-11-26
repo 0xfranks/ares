@@ -5931,4 +5931,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_slash_suggestions_skill => 'スキル';
+
+  @override
+  String get ng_recording => '録音中…';
+
+  @override
+  String get ng_slide_up_to_lock => '上にスライドして固定';
+
+  @override
+  String get ng_slide_left_to_cancel => '左にスライドしてキャンセル';
+
+  @override
+  String get ng_voice_note_send => 'ボイスメモを送信';
+
+  @override
+  String get ng_voice_note_cancel => 'ボイスメモを破棄';
+
+  @override
+  String ng_voice_note_failed(String message) {
+    return 'ボイスメモを文字起こしできませんでした: $message';
+  }
+
+  @override
+  String get ng_voice_note_hint => '音声入力';
+
+  @override
+  String get ng_sending => '送信中…';
+
+  @override
+  String get ng_transcribing => '文字起こし中…';
 }

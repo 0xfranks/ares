@@ -1222,7 +1222,13 @@
   "ng_choose_project": "选择项目",
   "ng_project_cwd_fallback": "项目文件夹不可用，因此此聊天在 {path} 中运行。",
   "ng_project_create_uncertain": "网关可能已创建此聊天，但未确认。开始新聊天前请检查聊天列表；此请求不会自动重试。",
-  "@ng_project_cwd_fallback": {"placeholders": {"path": {"type": "String"}}},
+  "@ng_project_cwd_fallback": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "ng_what_should_we_work_on": "我们要做些什么？",
   "ng_ask_hermes_anything_it_can_run": "向 Hermes 提问。它可以运行工具、浏览网页，还能处理服务器上的文件。",
   "ng_working_2": "正在处理 · {frame}",
@@ -1673,5 +1679,14 @@
   "ng_slash_suggestions_label": "命令建议",
   "ng_slash_suggestions_empty": "没有匹配的命令",
   "ng_slash_suggestions_loading": "正在加载命令…",
-  "ng_slash_suggestions_skill": "技能"
+  "ng_slash_suggestions_skill": "技能",
+  "ng_recording": "录音中…",
+  "ng_transcribing": "转写中…",
+  "ng_sending": "发送中…",
+  "ng_slide_up_to_lock": "上滑锁定",
+  "ng_slide_left_to_cancel": "左滑取消",
+  "ng_voice_note_send": "发送语音消息",
+  "ng_voice_note_cancel": "丢弃语音消息",
+  "ng_voice_note_failed": "无法转写语音消息：{message}",
+  "ng_voice_note_hint": "听写"
 }

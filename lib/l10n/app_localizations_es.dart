@@ -6111,4 +6111,33 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ng_slash_suggestions_skill => 'Habilidad';
+
+  @override
+  String get ng_recording => 'Grabando…';
+
+  @override
+  String get ng_slide_up_to_lock => 'Deslizá para arriba para fijar';
+
+  @override
+  String get ng_slide_left_to_cancel => 'Deslizá a la izquierda para cancelar';
+
+  @override
+  String get ng_voice_note_send => 'Enviar nota de voz';
+
+  @override
+  String get ng_voice_note_cancel => 'Descartar nota de voz';
+
+  @override
+  String ng_voice_note_failed(String message) {
+    return 'No se pudo transcribir la nota de voz: $message';
+  }
+
+  @override
+  String get ng_voice_note_hint => 'Dictar';
+
+  @override
+  String get ng_sending => 'Enviando…';
+
+  @override
+  String get ng_transcribing => 'Transcribiendo…';
 }

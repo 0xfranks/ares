@@ -1222,7 +1222,13 @@
   "ng_choose_project": "Projekt auswählen",
   "ng_project_cwd_fallback": "Der Projektordner war nicht verfügbar. Dieser Chat läuft daher in {path}.",
   "ng_project_create_uncertain": "Das Gateway hat diesen Chat möglicherweise erstellt, aber nicht bestätigt. Prüfe die Chats, bevor du einen weiteren startest. Diese Anfrage wird nicht automatisch wiederholt.",
-  "@ng_project_cwd_fallback": {"placeholders": {"path": {"type": "String"}}},
+  "@ng_project_cwd_fallback": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "ng_what_should_we_work_on": "Woran sollen wir arbeiten?",
   "ng_ask_hermes_anything_it_can_run": "Frag Hermes alles. Es kann Tools ausführen, im Web suchen und mit deinen Dateien auf dem Server arbeiten.",
   "ng_working_2": "Wird bearbeitet · {frame}",
@@ -1673,5 +1679,14 @@
   "ng_slash_suggestions_label": "Befehlsvorschläge",
   "ng_slash_suggestions_empty": "Keine passenden Befehle",
   "ng_slash_suggestions_loading": "Befehle werden geladen…",
-  "ng_slash_suggestions_skill": "Skill"
+  "ng_slash_suggestions_skill": "Skill",
+  "ng_recording": "Aufnahme…",
+  "ng_transcribing": "Wird transkribiert…",
+  "ng_sending": "Wird gesendet…",
+  "ng_slide_up_to_lock": "Nach oben ziehen zum Fixieren",
+  "ng_slide_left_to_cancel": "Nach links ziehen zum Abbrechen",
+  "ng_voice_note_send": "Sprachnachricht senden",
+  "ng_voice_note_cancel": "Sprachnachricht verwerfen",
+  "ng_voice_note_failed": "Sprachnachricht konnte nicht transkribiert werden: {message}",
+  "ng_voice_note_hint": "Diktieren"
 }

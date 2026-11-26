@@ -5934,4 +5934,33 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_slash_suggestions_skill => '스킬';
+
+  @override
+  String get ng_recording => '녹음 중…';
+
+  @override
+  String get ng_slide_up_to_lock => '위로 밀어 고정';
+
+  @override
+  String get ng_slide_left_to_cancel => '왼쪽으로 밀어 취소';
+
+  @override
+  String get ng_voice_note_send => '음성 메모 보내기';
+
+  @override
+  String get ng_voice_note_cancel => '음성 메모 버리기';
+
+  @override
+  String ng_voice_note_failed(String message) {
+    return '음성 메모를 변환할 수 없습니다: $message';
+  }
+
+  @override
+  String get ng_voice_note_hint => '받아쓰기';
+
+  @override
+  String get ng_sending => '보내는 중…';
+
+  @override
+  String get ng_transcribing => '변환 중…';
 }

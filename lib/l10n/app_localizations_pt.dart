@@ -6112,6 +6112,35 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ng_slash_suggestions_skill => 'Competência';
+
+  @override
+  String get ng_recording => 'Gravando…';
+
+  @override
+  String get ng_slide_up_to_lock => 'Deslize para cima para fixar';
+
+  @override
+  String get ng_slide_left_to_cancel => 'Deslize para a esquerda para cancelar';
+
+  @override
+  String get ng_voice_note_send => 'Enviar mensagem de voz';
+
+  @override
+  String get ng_voice_note_cancel => 'Descartar mensagem de voz';
+
+  @override
+  String ng_voice_note_failed(String message) {
+    return 'Não foi possível transcrever a mensagem de voz: $message';
+  }
+
+  @override
+  String get ng_voice_note_hint => 'Ditar';
+
+  @override
+  String get ng_sending => 'Enviando…';
+
+  @override
+  String get ng_transcribing => 'Transcrevendo…';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -12015,4 +12044,33 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_slash_suggestions_skill => 'Habilidade';
+
+  @override
+  String get ng_recording => 'Gravando…';
+
+  @override
+  String get ng_slide_up_to_lock => 'Deslize para cima para travar';
+
+  @override
+  String get ng_slide_left_to_cancel => 'Deslize para a esquerda para cancelar';
+
+  @override
+  String get ng_voice_note_send => 'Enviar mensagem de voz';
+
+  @override
+  String get ng_voice_note_cancel => 'Descartar mensagem de voz';
+
+  @override
+  String ng_voice_note_failed(String message) {
+    return 'Não foi possível transcrever a mensagem de voz: $message';
+  }
+
+  @override
+  String get ng_voice_note_hint => 'Ditar';
+
+  @override
+  String get ng_sending => 'Enviando…';
+
+  @override
+  String get ng_transcribing => 'Transcrevendo…';
 }

@@ -1222,7 +1222,13 @@
   "ng_choose_project": "Выбрать проект",
   "ng_project_cwd_fallback": "Папка проекта недоступна, поэтому этот чат работает в {path}.",
   "ng_project_create_uncertain": "Шлюз мог создать этот чат, но не подтвердил это. Проверьте список чатов, прежде чем начинать новый. Запрос не будет повторён автоматически.",
-  "@ng_project_cwd_fallback": {"placeholders": {"path": {"type": "String"}}},
+  "@ng_project_cwd_fallback": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "ng_what_should_we_work_on": "Над чем поработаем?",
   "ng_ask_hermes_anything_it_can_run": "Спросите Hermes о чём угодно. Он умеет запускать инструменты, просматривать сайты и работать с файлами на сервере.",
   "ng_working_2": "Работает · {frame}",
@@ -1673,5 +1679,14 @@
   "ng_slash_suggestions_label": "Предлагаемые команды",
   "ng_slash_suggestions_empty": "Нет подходящих команд",
   "ng_slash_suggestions_loading": "Загрузка команд…",
-  "ng_slash_suggestions_skill": "Навык"
+  "ng_slash_suggestions_skill": "Навык",
+  "ng_recording": "Запись…",
+  "ng_transcribing": "Расшифровка…",
+  "ng_sending": "Отправка…",
+  "ng_slide_up_to_lock": "Сдвиньте вверх, чтобы закрепить",
+  "ng_slide_left_to_cancel": "Сдвиньте влево, чтобы отменить",
+  "ng_voice_note_send": "Отправить голосовое сообщение",
+  "ng_voice_note_cancel": "Удалить голосовое сообщение",
+  "ng_voice_note_failed": "Не удалось расшифровать голосовое сообщение: {message}",
+  "ng_voice_note_hint": "Диктовка"
 }

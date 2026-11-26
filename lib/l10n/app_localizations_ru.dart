@@ -6112,4 +6112,33 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ng_slash_suggestions_skill => 'Навык';
+
+  @override
+  String get ng_recording => 'Запись…';
+
+  @override
+  String get ng_slide_up_to_lock => 'Сдвиньте вверх, чтобы закрепить';
+
+  @override
+  String get ng_slide_left_to_cancel => 'Сдвиньте влево, чтобы отменить';
+
+  @override
+  String get ng_voice_note_send => 'Отправить голосовое сообщение';
+
+  @override
+  String get ng_voice_note_cancel => 'Удалить голосовое сообщение';
+
+  @override
+  String ng_voice_note_failed(String message) {
+    return 'Не удалось расшифровать голосовое сообщение: $message';
+  }
+
+  @override
+  String get ng_voice_note_hint => 'Диктовка';
+
+  @override
+  String get ng_sending => 'Отправка…';
+
+  @override
+  String get ng_transcribing => 'Расшифровка…';
 }

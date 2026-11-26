@@ -5845,6 +5845,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_slash_suggestions_skill => '技能';
+
+  @override
+  String get ng_recording => '录音中…';
+
+  @override
+  String get ng_slide_up_to_lock => '上滑锁定';
+
+  @override
+  String get ng_slide_left_to_cancel => '左滑取消';
+
+  @override
+  String get ng_voice_note_send => '发送语音消息';
+
+  @override
+  String get ng_voice_note_cancel => '丢弃语音消息';
+
+  @override
+  String ng_voice_note_failed(String message) {
+    return '无法转写语音消息：$message';
+  }
+
+  @override
+  String get ng_voice_note_hint => '听写';
+
+  @override
+  String get ng_sending => '发送中…';
+
+  @override
+  String get ng_transcribing => '转写中…';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -11488,4 +11517,33 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_slash_suggestions_skill => '技能';
+
+  @override
+  String get ng_recording => '录音中…';
+
+  @override
+  String get ng_slide_up_to_lock => '上滑锁定';
+
+  @override
+  String get ng_slide_left_to_cancel => '左滑取消';
+
+  @override
+  String get ng_voice_note_send => '发送语音消息';
+
+  @override
+  String get ng_voice_note_cancel => '丢弃语音消息';
+
+  @override
+  String ng_voice_note_failed(String message) {
+    return '无法转写语音消息：$message';
+  }
+
+  @override
+  String get ng_voice_note_hint => '听写';
+
+  @override
+  String get ng_sending => '发送中…';
+
+  @override
+  String get ng_transcribing => '转写中…';
 }

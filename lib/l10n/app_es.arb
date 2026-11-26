@@ -1682,5 +1682,21 @@
   "ng_slash_suggestions_skill": "Habilidad",
   "voice_recording_start_server": "Dictar con Hermes (transcripción del servidor)",
   "voice_recording_start": "Mensaje de voz",
-  "voice_recording_start_native": "Mensaje de voz (reconocedor de Android)"
+  "voice_recording_start_native": "Mensaje de voz (reconocedor de Android)",
+  "ng_recording": "Grabando…",
+  "ng_slide_up_to_lock": "Deslizá para arriba para fijar",
+  "ng_slide_left_to_cancel": "Deslizá a la izquierda para cancelar",
+  "ng_voice_note_send": "Enviar nota de voz",
+  "ng_voice_note_cancel": "Descartar nota de voz",
+  "ng_voice_note_failed": "No se pudo transcribir la nota de voz: {message}",
+  "@ng_voice_note_failed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_voice_note_hint": "Dictar",
+  "ng_sending": "Enviando…",
+  "ng_transcribing": "Transcribiendo…"
 }
